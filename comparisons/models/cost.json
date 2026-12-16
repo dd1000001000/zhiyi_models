@@ -143,5 +143,70 @@
   "file_mb": 12.194898,
   "params": 17622016,
   "macs_per_row": 739201239.7319984
+ },
+ "zhiyi-ml-pumpkin-1214": {
+  "file_mb": 135.593851,
+  "params": 219750425,
+  "macs_per_row": 4662128045.147478
+ },
+ "zhiyi-ml-flash-1213": {
+  "file_mb": 116.19149,
+  "params": 200859905,
+  "macs_per_row": 2574900049.8667693
+ },
+ "zhiyi-zhen-feather-1212": {
+  "file_mb": 37.495418,
+  "params": 89243969,
+  "macs_per_row": 739201239.7319984
+ },
+ "zhiyi-zhen-mini-1212": {
+  "file_mb": 15.341377,
+  "params": 31116993,
+  "macs_per_row": 361160943.63650364
+ },
+ "suzu-2.4": {
+  "file_mb": 43.949568,
+  "params": 40934400,
+  "macs_per_row": 1798229649.6942625
+ },
+ "suzu-uer6-pg200": {
+  "file_mb": 52.811488,
+  "params": 47264256,
+  "macs_per_row": 2025998762.0423565
+ },
+ "suzu-uer6-kd500": {
+  "file_mb": 52.811488,
+  "params": 47264256,
+  "macs_per_row": 2025998762.0423565
+ },
+ "suzu-uer12-pg100": {
+  "file_mb": 98.17664,
+  "params": 89791488,
+  "macs_per_row": 3991290482.051598
+ },
+ "nova-gpt2-v1": {
+  "file_mb": 116.198144,
+  "params": 102068736,
+  "macs_per_row": 4186326927.8213325
+ },
+ "vimeml-tiny-zh-v1": {
+  "file_mb": 80.167005,
+  "params": 20036736,
+  "macs_per_row": 1638137383.2083173
+ },
+ "vimeml-zh-v2-20m": {
+  "file_mb": 80.167005,
+  "params": 20036736,
+  "macs_per_row": 1638137383.2083173
+ },
+ "shixin-ernie-4.5-0.3b-base": {
+  "file_mb": 721.514672,
+  "params": 361821184,
+  "macs_per_row": 17785535887.82133
+ },
+ "laya-pinyin-2.1": {
+  "file_mb": 250.220434,
+  "params": 321908998,
+  "macs_per_row": 9219338573.184444
  }
 }

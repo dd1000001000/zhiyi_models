@@ -15,10 +15,13 @@ Every model gets the same rows and the same candidates; the pick is the best-sco
                 --cnmbert <CNMBert folder> --qingjian <qj-score exe>,<tongbian .qjm>,<zhiwei .qjm>
                 --zhizi <shunshou-zhizi-30m folder>
                 --metasequoia-v2 <rerank-v2 folder> --wowtype nnlm.bin --llm-rerank <folder>,Qwen3-0.6B-Base-Q4_K_M.gguf
+                --suzu suzu-2.4.q8_0.gguf --suzu suzu-uer6-pg200.q8_0.gguf --suzu suzu-uer12-pg100.q8_0.gguf
+                --vimeml <vimeml-tiny-zh-v1 or vimeml-zh-v2-20m folder> --laya-pinyin <convaiinnovations/laya folder>,<laya-pinyin-2.1 folder>
+                --ernie <ERNIE-4.5-0.3B-Base-PT folder> --nova <nova-model v1 gpt2.gguf>
 Give only the models to run; score files already in scores/ are reused (remove one to score it again), and every
 score file there is counted in results.json. Zhiyi's graphs run on DirectML (onnxruntime-directml, --cpu for CPU);
 the PyTorch models on CUDA (rime-llm-rerank's GGUF dequantized by transformers); MetasequoiaIME, Zhizi and WowType
-on CPU.
+on CPU; Suzu, VimeML, laya-pinyin, ERNIE (Shixin) and Nova on CUDA.
 """
 import argparse
 import json
@@ -89,6 +92,39 @@ def scorers(a):
             m = LlmRerank(*a.llm_rerank.split(","))
             return whole_only(rows, lambda items: [m.score(c, cs) for c, cs in items], lambda r: (r["context"], cands(r)))
         out["llm-rerank-qwen3-0.6b-base"] = llm
+    for path in a.suzu or []:
+        name = "suzu-" + os.path.basename(path).split(".q8_0")[0].removeprefix("suzu-")
+
+        def suzu(rows, path=path):
+            from suzu import Suzu
+            m = Suzu(path)
+            return whole_only(rows, lambda items: [m.score(c, cs) for c, cs in items], lambda r: (r["context"], cands(r)))
+        out[name] = suzu
+    if a.vimeml:
+        def vime(rows):
+            from vime_rerank import VimeML
+            m = VimeML(a.vimeml)
+            return whole_only(rows, m.score_rows, lambda r: (r["context"], cands(r)))
+        # named by the folder: <owner>__vimeml-tiny-zh-v1, or <owner>__vimeml-zh-v2-20m (vimeml-zh-v2's 20m/ laid out the same)
+        out[os.path.basename(os.path.normpath(a.vimeml)).split("__")[-1]] = vime
+    if a.laya_pinyin:
+        def laya(rows):
+            from laya_pinyin import LayaPinyin
+            m = LayaPinyin(*a.laya_pinyin.split(","))
+            return whole_only(rows, m.score_rows, lambda r: (r["context"], cands(r)))
+        out["laya-pinyin-2.1"] = laya
+    if a.ernie:
+        def ernie(rows):
+            from ernie_rank import ErnieRank
+            m = ErnieRank(a.ernie)
+            return whole_only(rows, m.score_rows, lambda r: (r["context"], cands(r)))
+        out["shixin-ernie-4.5-0.3b-base"] = ernie
+    if a.nova:
+        def nova(rows):
+            from nova import Nova
+            m = Nova(a.nova)
+            return whole_only(rows, m.score_rows, lambda r: (r["context"], cands(r)))
+        out["nova-gpt2-v1"] = nova
     if a.youmo:
         def youmo(rows):
             from youmo import Youmo
@@ -190,12 +226,15 @@ def main():
     p.add_argument("--v5", help="neutral-v5.jsonl (the hard set)")
     p.add_argument("--zhiyi", action="append", help="name=folder of an unpacked int8 release zip (repeatable)")
     for k in ("metasequoia", "youmo", "chaoinput", "qwen", "pinyingpt", "pinyingpt-typed", "gpt2-zh-21k",
-              "metaseq-v1-4m", "metaseq-v1-25m", "lime", "cnmbert", "zhizi", "metasequoia-v2", "wowtype"):
+              "metaseq-v1-4m", "metaseq-v1-25m", "lime", "cnmbert", "zhizi", "metasequoia-v2", "wowtype", "vimeml", "ernie"):
         p.add_argument("--" + k)
     p.add_argument("--rime-ai-ime", help="<Qwen3.5-0.8B folder>,<adapter_v1 folder>")
     p.add_argument("--fujik0", help="<Qwen3.5-0.8B folder>")
     p.add_argument("--qingjian", help="<qj-score exe>,<hanzhang-tongbian-small.qjm>,<hanzhang-zhiwei-small.qjm>")
     p.add_argument("--llm-rerank", help="<folder>,<Qwen3-0.6B-Base-Q4_K_M.gguf in it> (zhanghaozhecn/rime-llm-rerank)")
+    p.add_argument("--suzu", action="append", help="a Suzu GGUF (its .vocab.txt beside it; repeatable)")
+    p.add_argument("--nova", help="nova-ime/nova-model v1 gpt2.gguf (Nova 星语)")
+    p.add_argument("--laya-pinyin", help="<convaiinnovations/laya folder>,<stevelikesrhino/laya-pinyin-2.1 folder>")
     p.add_argument("--cpu", action="store_true", help="Zhiyi's graphs on the CPU instead of DirectML")
     p.add_argument("--context_chars", type=int, help="Zhiyi: the context's last N characters only (named <name>-ctxN)")
     a = p.parse_args()
