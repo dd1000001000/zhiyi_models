@@ -10,6 +10,10 @@ n-gram，以及学习模式里翻译候选的离线翻译模型。模型文件�
 
 | 模型 | 内容 | 知意输入法 | 下载 |
 | --- | --- | --- | --- |
+| ml-pumpkin-1214 | 多语言选词、整句和续写，16 层宽 384 编码器 + 8 层解码器（4 层自注意力 + 4 层余弦交叉注意力轻量层）、256 词元上文；整句由解码器写并当语言模型重排，新增标点；n-gram 表 200 万行（乘积量化 32 MB）；ONNX 单文件 136 MB，瘦身版 111 MB（预览） | 未接入 | [model-ml-pumpkin-1214](https://github.com/dd1000001000/zhiyi_models/releases/tag/model-ml-pumpkin-1214) |
+| ml-flash-1213 | 多语言选词、整句和续写，8 层宽 384 编码器 + 6 层解码器（4 层自注意力 + 2 层轻量交叉注意力）；整句由解码器写并重排，新增标点；n-gram 表 200 万行（32 MB）；ONNX 单文件 116 MB，瘦身版 92 MB（预览） | 未接入 | [model-ml-flash-1213](https://github.com/dd1000001000/zhiyi_models/releases/tag/model-ml-flash-1213) |
+| zhen-feather-1212 | 中英文选词、整句和续写一个 ONNX 文件（37.5 MB）：8 层宽 256 编码器、4 层解码器、128 词元上文，n-gram 表 100 万行（乘积量化 16 MB）；新增标点（只重训解码器，选词与 1206 相同） | 1.8.2 起默认模型 | [model-zhen-feather-1212](https://github.com/dd1000001000/zhiyi_models/releases/tag/model-zhen-feather-1212) |
+| zhen-mini-1212 | 手机用中英文选词、整句和续写，约 12 MB：4 层宽 256 编码器跑两遍、32 词元上文、3.2 万词元、4 位权重，n-gram 表 25 万行（4 MB）；新增标点；ONNX 14.6 MB（瘦身 13.1 MB，解码器 8 位词表版 24.6 MB）（预览） | 未接入 | [model-zhen-mini-1212](https://github.com/dd1000001000/zhiyi_models/releases/tag/model-zhen-mini-1212) |
 | zhen-feather-preview-1121 | zh-lite-next-preview-1120 加整句：长拼音、注音、粤拼按字组成句子（和 Flash、pumpkin 一样）；词表只留训练数据用到的行，文件更小（预览） | 未接入 | [model-zhen-feather-preview-1121](https://github.com/dd1000001000/zhiyi_models/releases/tag/model-zhen-feather-preview-1121) |
 | zh-lite-next-preview-1120 | zh-lite-next-preview-1116 的下一版：数据多了很多，续写能出单字（是、我、的），解码器加了记忆表（乘积量化后 16 MB）；续写、补全、中间补全和选词都更好（预览） | 未接入 | [model-zh-lite-next-preview-1120](https://github.com/dd1000001000/zhiyi_models/releases/tag/model-zh-lite-next-preview-1120) |
 | zh-lite-next-preview-1116 | zh-lite-next-preview 加中间补全：光标在文字中间时，同时看光标前后的文字，猜中间的词（预览）；文件和原来一样 | 未接入 | [model-zh-lite-next-preview-1116](https://github.com/dd1000001000/zhiyi_models/releases/tag/model-zh-lite-next-preview-1116) |
@@ -34,7 +38,7 @@ n-gram，以及学习模式里翻译候选的离线翻译模型。模型文件�
 | 离线翻译 v3 | 9 种语言的候选翻译 | 2026-10-24 前 | [translator-v3](https://github.com/dd1000001000/zhiyi_models/releases/tag/translator-v3) |
 | 离线翻译 v2 | 第 2 版，留作参考 | 不再使用 | [translator-v2](https://github.com/dd1000001000/zhiyi_models/releases/tag/translator-v2) |
 
-- **选词模型**：`*-int8g.zip` 是 int8 ONNX，解压到知意输入法源码的 `models/laya/` 即可使用（[`scripts/fetch_model.py`](https://github.com/dd1000001000/zhiyi_ime/blob/main/scripts/fetch_model.py) 下载默认模型）；
+- **选词模型**：`*-int8g.zip`、`*-int8.zip` 或 `*-w4.zip` 是 ONNX（`*-slim.zip` 是手机用的更小版本），解压到知意输入法源码的 `models/laya/` 即可使用（[`scripts/fetch_model.py`](https://github.com/dd1000001000/zhiyi_ime/blob/main/scripts/fetch_model.py) 下载默认模型）；
   `*-safetensors.zip` 是不量化的权重，附 README（每种输入序列和前向计算）、测试向量和 candle 参考实现，供其他输入法使用。
 - **词语 n-gram**：格式见知意输入法的 [`engine/src/laya/ngram.h`](https://github.com/dd1000001000/zhiyi_ime/blob/main/engine/src/laya/ngram.h)。
 - **翻译模型**：`.gguf` 可以直接用 llama.cpp 加载；`*-safetensors.zip` 是 Hugging Face 格式（Qwen3ForCausalLM），模型卡写明了提示词格式。
