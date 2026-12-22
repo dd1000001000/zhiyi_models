@@ -1,5 +1,7 @@
 # 知意模型（Zhiyi Models）
 
+> **本仓库已停止维护。** 最新的模型见 Hugging Face：<https://huggingface.co/zhiyi-ime>
+
 [English](README_EN.md) | **中文**
 
 [知意输入法](https://github.com/dd1000001000/zhiyi_ime)自己训练的模型：按光标前的文字给候选排序、把长拼音组成句子的选词模型，选词时一起打分的词语

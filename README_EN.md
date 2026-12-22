@@ -1,5 +1,7 @@
 # Zhiyi Models (知意模型)
 
+> **This repository is no longer maintained.** For the latest models see Hugging Face: <https://huggingface.co/zhiyi-ime>
+
 **English** | [中文](README.md)
 
 The models trained for [Zhiyi IME](https://github.com/dd1000001000/zhiyi_ime): word-choice models that rank candidates by the text before the caret and
